@@ -1,0 +1,99 @@
+# ICMP-based C&C (Educational Lab Only)
+
+This project demonstrates an ICMP-based command-and-control (C&C) communication channel between a “victim” host and an “attacker” host on a private network. It is intended purely for **learning about network security and ICMP tunneling** in a controlled lab environment.
+
+---
+
+##  Disclaimer
+
+- **Do not use this on public networks.**
+- Designed for **educational purposes only**, in isolated virtual labs.
+- Misuse could be illegal and detected as malware.
+
+---
+
+##  Architecture
+
+Victim (private network)
+| ICMP (Request/Reply)
+v
+Attacker
+
+
+**Victim**: Runs on a host inside a private network.  
+**Attacker**: Listens for ICMP replies and sends encoded commands.  
+
+---
+
+##  Features (Lab Only)
+
+- Run shell commands (`ls`, `dir`, etc.) on the victim.
+- Retrieve files from the victim to the attacker.
+- Execute files on the victim host.
+
+---
+
+##  How It Works
+
+### Attacker
+
+- Listens for ICMP echo requests from victim.
+- Sends base64-encoded commands in ICMP echo replies.
+- Handles file transfers sent over ICMP chunks.
+- Parses incoming ICMP data from the victim.
+
+### Victim
+
+- Sends “IMREADY” message to signal the attacker.
+- Listens for ICMP echo replies (commands) from attacker.
+- Executes commands locally and returns results over ICMP.
+- Supports file transfers to attacker using chunked Base64 encoding.
+
+---
+
+##  File Structure
+
+| File | Description |
+|------|-------------|
+| `attacker.py` | ICMP-based listener, sends commands, handles replies. |
+| `victim.py` | ICMP-based client running in a private network, executes commands, and transfers files. |
+| `README.md` | Documentation (this file). |
+
+---
+
+##  Configuration
+
+- **ICMP_ID**: Must match between attacker and victim.
+- **DESTINATION_IP**: Attacker’s IP in victim code; victim IP in attacker code.
+- **TTL**: Standard TTL (default 64) for ICMP packets.
+- **INTERFACE**: Network interface to sniff/send packets (e.g., `enp8s0f1`).
+
+> Update these according to your isolated lab network.  
+
+---
+
+##  Data Flow
+
+1. Victim sends `IMREADY` over ICMP to attacker.  
+2. Attacker receives `IMREADY`, identifies victim IP.  
+3. Attacker sends base64-encoded commands to victim using ICMP echo replies.  
+4. Victim executes commands locally and sends back output in ICMP echo requests.  
+5. File transfers occur in multiple base64 chunks.  
+
+---
+
+##  Running (Lab Only)
+
+**Victim** (private network):
+
+```bash
+sudo python3 victim.py
+Attacker:
+
+
+sudo python3 attacker.py
+Ensure root privileges to sniff and send ICMP packets.
+
+Observe ICMP traffic using Wireshark for testing.
+
+
